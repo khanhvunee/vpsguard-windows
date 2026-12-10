@@ -42,7 +42,7 @@ namespace VPSGuardSetup
 
         public SetupForm()
         {
-            Text = "VPSGUARD NX25 — Setup Wizard";
+            Text = "VPSGUARD — Windows Setup Wizard";
             Size = new Size(540, 470);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -58,7 +58,7 @@ namespace VPSGuardSetup
         private void BuildUI()
         {
             var header = new Panel { Dock = DockStyle.Top, Height = 72, BackColor = CardDark, Padding = new Padding(18, 12, 18, 10) };
-            lblTitle = new Label { Text = "VPSGUARD NX25", Font = new Font("Segoe UI", 15f, FontStyle.Bold), ForeColor = CyanAccent, Location = new Point(18, 10), AutoSize = true };
+            lblTitle = new Label { Text = "VPSGUARD", Font = new Font("Segoe UI", 15f, FontStyle.Bold), ForeColor = CyanAccent, Location = new Point(18, 10), AutoSize = true };
             lblSub = new Label { ForeColor = TextMuted, Location = new Point(19, 40), AutoSize = true };
             btnLang = new Button { Text = "EN / VI", Size = new Size(74, 28), Location = new Point(435, 18), FlatStyle = FlatStyle.Flat, BackColor = InputDark, ForeColor = CyanAccent, Cursor = Cursors.Hand };
             btnLang.FlatAppearance.BorderColor = Color.FromArgb(46, 64, 87);
@@ -262,7 +262,8 @@ namespace VPSGuardSetup
                     SetProgress(10, isVi ? "Đang dừng tiến trình cũ (nếu có)..." : "Stopping existing service if running...");
                     try
                     {
-                        RunPs("Stop-ScheduledTask -TaskName 'VPSGuardNX25' -ErrorAction SilentlyContinue; " +
+                        RunPs("Stop-ScheduledTask -TaskName 'VPSGuardWindows' -ErrorAction SilentlyContinue; " +
+                              "Stop-ScheduledTask -TaskName 'VPSGuardNX25' -ErrorAction SilentlyContinue; " +
                               "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -like '*VPSGuard*' -or $_.ExecutablePath -like '" + installDir.Replace("'", "''") + "*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }");
                     }
                     catch { }
@@ -309,7 +310,7 @@ if (Test-Path $p) {
   $obj = Get-Content $p -Raw | ConvertFrom-Json;
   $obj.port = " + port + @";
 } else {
-  $obj = @{ port = " + port + @"; host = '0.0.0.0'; panelName = 'VPSGUARD'; panelModel = 'WIN-NX25'; defaultLang = '" + (isVi ? "vi" : "en") + @"' };
+  $obj = @{ port = " + port + @"; host = '0.0.0.0'; panelName = 'VPSGUARD'; panelModel = 'WINDOWS'; defaultLang = '" + (isVi ? "vi" : "en") + @"' };
 }
 $obj | ConvertTo-Json -Depth 5 | Set-Content -Path $p -Encoding UTF8;
 ");
@@ -322,12 +323,12 @@ $obj | ConvertTo-Json -Depth 5 | Set-Content -Path $p -Encoding UTF8;
                     string uninstPs = Path.Combine(installDir, "uninstall.ps1");
                     File.WriteAllText(uninstPs, @"
 $ErrorActionPreference = 'SilentlyContinue'
-Stop-ScheduledTask -TaskName 'VPSGuardNX25'
-Unregister-ScheduledTask -TaskName 'VPSGuardNX25' -Confirm:$false
+Stop-ScheduledTask -TaskName 'VPSGuardWindows'
+Unregister-ScheduledTask -TaskName 'VPSGuardWindows' -Confirm:$false
 Get-NetFirewallRule -DisplayName 'VPSGuard Web UI*' | Remove-NetFirewallRule
 Get-CimInstance Win32_Process -Filter ""Name='node.exe'"" | Where-Object { $_.ExecutablePath -like '" + installDir.Replace("'", "''") + @"*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-Remove-Item ""$([Environment]::GetFolderPath('Desktop'))\VPSGUARD NX25.url"" -Force
-Remove-Item 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\VPSGuardNX25' -Recurse -Force
+Remove-Item ""$([Environment]::GetFolderPath('Desktop'))\VPSGUARD.url"" -Force
+Remove-Item 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\VPSGuardWindows' -Recurse -Force
 Write-Host 'VPSGuard uninstalled. You may delete folder: " + installDir.Replace("'", "''") + @"'
 ", Encoding.UTF8);
 
@@ -351,8 +352,8 @@ $act = New-ScheduledTaskAction -Execute '" + nodeExe.Replace("'", "''") + @"' -A
 $trig = New-ScheduledTaskTrigger -AtStartup
 $prin = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
-Register-ScheduledTask -TaskName 'VPSGuardNX25' -Action $act -Trigger $trig -Principal $prin -Settings $set -Force | Out-Null
-Start-ScheduledTask -TaskName 'VPSGuardNX25'
+Register-ScheduledTask -TaskName 'VPSGuardWindows' -Action $act -Trigger $trig -Principal $prin -Settings $set -Force | Out-Null
+Start-ScheduledTask -TaskName 'VPSGuardWindows'
 ");
                     }
                     else if (launchNow)
@@ -369,11 +370,11 @@ Start-ScheduledTask -TaskName 'VPSGuardNX25'
                     {
                         SetProgress(92, isVi ? "Đang tạo Shortcut & Uninstaller..." : "Creating Desktop shortcut & Uninstaller...");
                         string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                        File.WriteAllText(Path.Combine(desktop, "VPSGUARD NX25.url"), "[InternetShortcut]\r\nURL=http://localhost:" + port + "\r\n");
+                        File.WriteAllText(Path.Combine(desktop, "VPSGUARD.url"), "[InternetShortcut]\r\nURL=http://localhost:" + port + "\r\n");
 
-                        using (var key = Registry.LocalMachine.CreateSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\VPSGuardNX25"))
+                        using (var key = Registry.LocalMachine.CreateSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\VPSGuardWindows"))
                         {
-                            key.SetValue("DisplayName", "VPSGUARD NX25 — Windows VPS Monitor");
+                            key.SetValue("DisplayName", "VPSGUARD — Windows VPS Monitor");
                             key.SetValue("DisplayVersion", "1.0.0");
                             key.SetValue("Publisher", "VPSGUARD");
                             key.SetValue("InstallLocation", installDir);
@@ -398,7 +399,7 @@ Start-ScheduledTask -TaskName 'VPSGuardNX25'
                     ? "Cài đặt thành công!\n\nTruy cập nội bộ: " + localUrl + "\nTruy cập từ xa (IP VPS): " + remoteUrl + "\n\nLần đầu mở web bạn sẽ tạo tài khoản Admin bảo mật."
                     : "Installation successful!\n\nLocal URL: " + localUrl + "\nRemote URL: " + remoteUrl + "\n\nOpen the URL to create your Admin account.";
 
-                MessageBox.Show(this, doneMsg, "VPSGUARD NX25", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, doneMsg, "VPSGUARD", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 Close();
             }
             catch (Exception ex)

@@ -1,6 +1,6 @@
-# VPSGUARD NX25 — Windows VPS Monitor & Control Panel
+# VPSGUARD — Windows VPS Monitor & Control Panel
 
-A real-time, Keenetic NX31-inspired monitoring and full administration web panel for **Windows VPS / Windows Server** (bilingual **English / Tiếng Việt**, responsive on desktop & mobile).
+A real-time monitoring and full administration web panel for **Windows VPS / Windows Server** (bilingual **English / Tiếng Việt**, responsive on desktop & mobile).
 
 > Looking for the Linux version? See **[vpsguard-linux](https://github.com/khanhvunee/vpsguard-linux)**.
 
@@ -33,7 +33,7 @@ A real-time, Keenetic NX31-inspired monitoring and full administration web panel
 Download **`VPSGuard-Setup.exe`** from **[Releases](https://github.com/khanhvunee/vpsguard-windows/releases/latest)** and run it as Administrator.
 - **Zero dependencies**: Node.js is bundled inside the installer.
 - Bilingual GUI wizard (**Tiếng Việt / English**).
-- Automatically opens the chosen port in Windows Firewall and registers auto-start on boot (`VPSGuardNX25` Scheduled Task).
+- Automatically opens the chosen port in Windows Firewall and registers auto-start on boot (`VPSGuardWindows` Scheduled Task).
 
 ## Run from Source
 Requires Node.js >= 18 on Windows:

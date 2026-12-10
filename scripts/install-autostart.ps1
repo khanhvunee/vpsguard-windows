@@ -4,7 +4,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $nodePath = (Get-Command node).Source
-$taskName = "VPSGuardNX25"
+$taskName = "VPSGuardWindows"
 
 Write-Host "Registering Scheduled Task '$taskName' to auto-start at boot..."
 $action = New-ScheduledTaskAction -Execute $nodePath -Argument "`"$root\server.js`"" -WorkingDirectory $root
